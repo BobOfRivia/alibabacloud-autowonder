@@ -13,6 +13,7 @@ public class ExecutorSession {
     private final long tenantId;
     private final int maxConcurrentDispatches;
     private final Session session;
+    private final String clientKind;
     private final AtomicBoolean replacementRecoveryPending = new AtomicBoolean();
     private final AtomicLong heartbeatRevision = new AtomicLong();
 
@@ -22,6 +23,12 @@ public class ExecutorSession {
 
     public ExecutorSession(long executorId, long agentId, long tenantId,
             int maxConcurrentDispatches, Session session) {
+        this(executorId, agentId, tenantId, maxConcurrentDispatches, session, null);
+    }
+
+    ExecutorSession(long executorId, long agentId, long tenantId,
+            int maxConcurrentDispatches, Session session, String clientKind) {
+        this.clientKind = clientKind;
         this.executorId = executorId;
         this.agentId = agentId;
         this.tenantId = tenantId;

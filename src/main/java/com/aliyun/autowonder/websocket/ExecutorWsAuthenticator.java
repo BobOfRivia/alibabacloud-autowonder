@@ -32,7 +32,7 @@ public class ExecutorWsAuthenticator {
             return AuthResult.fail();
         }
         log.info("ws auth ok executorId={} agentId={} tenantId={}", exec.getId(), exec.getAgentId(), exec.getTenantId());
-        return AuthResult.success(exec.getId(), exec.getAgentId(), exec.getTenantId());
+        return AuthResult.success(exec);
     }
 
     @Getter
@@ -41,20 +41,22 @@ public class ExecutorWsAuthenticator {
         private final long executorId;
         private final long agentId;
         private final long tenantId;
+        private final String clientKind;
 
-        private AuthResult(boolean success, long executorId, long agentId, long tenantId) {
+        private AuthResult(boolean success, long executorId, long agentId, long tenantId, String clientKind) {
+            this.clientKind = clientKind;
             this.success = success;
             this.executorId = executorId;
             this.agentId = agentId;
             this.tenantId = tenantId;
         }
 
-        static AuthResult success(long executorId, long agentId, long tenantId) {
-            return new AuthResult(true, executorId, agentId, tenantId);
+        static AuthResult success(ExecutorDO executor) {
+            return new AuthResult(true, executor.getId(), executor.getAgentId(), executor.getTenantId(), executor.getClientKind());
         }
 
         static AuthResult fail() {
-            return new AuthResult(false, 0, 0, 0);
+            return new AuthResult(false, 0, 0, 0, null);
         }
     }
 }

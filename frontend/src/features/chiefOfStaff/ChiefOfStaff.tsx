@@ -131,7 +131,7 @@ function Assistant({ userId, workspaceId, hideLauncher }: { userId: number; work
   const [context, setContext] = useState(true);
   const [draft, setDraft] = useState('');
   const [rename, setRename] = useState<string | null>(null);
-  const [clientKind, setClientKind] = useState('QODER_CLI');
+  const [clientKind, setClientKind] = useState('CODEX_CLI');
   const [command, setCommand] = useState<string | null>(null);
   const [os, setOs] = useState<'posix' | 'windows'>('posix');
   const pendingMessage = useRef<{ content: string; id: string; path: string | null; imageIds: string[] } | null>(null);

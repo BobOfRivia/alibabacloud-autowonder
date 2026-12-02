@@ -2,6 +2,8 @@ package com.aliyun.autowonder.websocket;
 
 import com.aliyun.autowonder.json.JSON;
 import com.aliyun.autowonder.json.JSONObject;
+import com.aliyun.autowonder.conversation.ConversationProtocolFeatures;
+import com.aliyun.autowonder.executor.ExecutorLaunchOptionsService;
 import com.aliyun.autowonder.artifact.ArtifactService;
 import com.aliyun.autowonder.artifact.ArtifactOwnerRef;
 import com.aliyun.autowonder.dispatch.ExecutionSourceType;
@@ -29,6 +31,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class InboundFrameRouter {
+    private static final java.util.Set<String> CODEX_0_2_150_FEATURES = java.util.Set.of(
+            "WORKITEM_WORKSPACE_CLEANUP", "TASK_PACKAGE_SIGNATURE_V1", "TASK_PACKAGE_HOOKS_V1",
+            "TASK_PACKAGE_TOOL_HOOKS_V1", ConversationProtocolFeatures.TURN_CANCEL);
+
 
     private static final Logger log = LoggerFactory.getLogger(InboundFrameRouter.class);
     private static final java.util.Set<String> DISPATCH_FRAME_TYPES = java.util.Set.of(
@@ -261,6 +267,12 @@ public class InboundFrameRouter {
                 log.info("inbound HEARTBEAT executorId={}", es.getExecutorId());
                 java.util.Set<Long> activeConversationTurnIds = activeConversationTurnIds(json);
                 java.util.List<String> protocolFeatures = protocolFeatures(json);
+                // Codex runtime 0.2.150 sends turn events but omits them and its version from heartbeats.
+                if (ExecutorLaunchOptionsService.CLIENT_KIND_CODEX_CLI.equals(es.getClientKind())
+                        && json.getString("version") == null && protocolFeatures != null
+                        && CODEX_0_2_150_FEATURES.equals(java.util.Set.copyOf(protocolFeatures))) {
+                    protocolFeatures.add(ConversationProtocolFeatures.TURN_EVENT);
+                }
                 boolean inventoryProtocol = protocolFeatures != null
                         && protocolFeatures.contains("dispatch_inventory_v1");
                 ExecutorDispatchSnapshot dispatchSnapshot = null;

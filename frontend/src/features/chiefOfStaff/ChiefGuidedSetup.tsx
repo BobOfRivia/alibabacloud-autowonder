@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Badge, Button, Segmented, Tag } from 'antd';
 import { CopyOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { useChiefClientOptions } from './useChiefClientOptions';
 import { buildExecutorLaunchCommand } from '@/features/executor/api';
 import { AwStrokeIcon } from '@/shared/ui/AwStrokeIcon';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
@@ -45,6 +46,7 @@ export function ChiefGuidedSetup({
   waitExpired,
 }: ChiefGuidedSetupProps) {
   const { t } = useTranslation('workspaceGuide');
+  const clientOptions = useChiefClientOptions();
   const [busy, setBusy] = useState(false);
   const [error, setInlineError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -166,8 +168,7 @@ export function ChiefGuidedSetup({
           <span className="aw-guide-secondary">{t('setup.clientLabel')}</span>
           <Segmented aria-label={t('setup.clientLabel')} value={clientKind} disabled={setup.executorConfigured}
             onChange={value => onClientKindChange(value as string)}
-            options={[{ value: 'QODER_CLI', label: t('setup.clientQoder') },
-              { value: 'QODER_CN_CLI', label: t('setup.clientQoderCn') }]} />
+            options={clientOptions} />
         </div>
         <div className="aw-chief-setup-field">
           <span className="aw-guide-secondary">{t('setup.osLabel')}</span>

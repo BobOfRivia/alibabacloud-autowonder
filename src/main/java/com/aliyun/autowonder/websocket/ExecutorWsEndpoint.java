@@ -52,7 +52,7 @@ public class ExecutorWsEndpoint {
         }
 
         executorSession = new ExecutorSession(auth.getExecutorId(), auth.getAgentId(),
-                auth.getTenantId(), capacity, session);
+                auth.getTenantId(), capacity, session, auth.getClientKind());
 
         SessionRegistry registry = WsSpringContext.getBean(SessionRegistry.class);
         registry.register(executorSession);

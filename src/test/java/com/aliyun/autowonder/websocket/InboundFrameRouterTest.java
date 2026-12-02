@@ -369,6 +369,21 @@ class InboundFrameRouterTest {
     }
 
     @Test
+    void onlyThePinnedCodexHeartbeatGetsItsUnadvertisedTurnEvents() {
+        String heartbeat = """
+                {"type":"HEARTBEAT","protocolFeatures":["CONVERSATION_TURN_CANCEL","TASK_PACKAGE_HOOKS_V1",
+                "WORKITEM_WORKSPACE_CLEANUP","TASK_PACKAGE_TOOL_HOOKS_V1","TASK_PACKAGE_SIGNATURE_V1"]}
+                """;
+        String event = "CONVERSATION_TURN_EVENT";
+        router.route(new ExecutorSession(1L, 10L, 100L, 1, mock(Session.class), "CODEX_CLI"), heartbeat);
+        verify(presenceManager).publishHeartbeat(eq(1L), eq(10L), isNull(), any(),
+                argThat(features -> features.contains(event)), isNull(), isNull());
+        router.route(new ExecutorSession(2L, 10L, 100L, 1, mock(Session.class), "QODER_CLI"), heartbeat);
+        verify(presenceManager).publishHeartbeat(eq(2L), eq(10L), isNull(), any(),
+                argThat(features -> !features.contains(event)), isNull(), isNull());
+    }
+
+    @Test
     void heartbeatPreservesCapabilitiesBeyondLegacyTwentyEntryLimit() {
         var features = new java.util.ArrayList<String>();
         for (int i = 0; i < 20; i++) features.add("CAPABILITY_" + i);

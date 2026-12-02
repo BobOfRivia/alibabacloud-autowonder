@@ -1,18 +1,24 @@
 # Runtime Usage — AutoWonder 客户端运行时使用指南
 
-AutoWonder 客户端运行时（Runtime）运行在执行机上，负责连接平台、领取任务并调用本机的 Qoder CLI 或 Qoder CLI CN。Runtime 从 `0.3.33` 起通过 [`@alicloud/autowonder`](https://www.npmjs.com/package/@alicloud/autowonder) 分发，更早的固定版本使用 `autowonder` 包。安装后的命令仍叫 `autowonder`。
+AutoWonder 客户端运行时（Runtime）运行在执行机上，负责连接平台、领取任务并调用执行器选定的本机 CLI。Runtime 从 `0.3.33` 起通过 [`@alicloud/autowonder`](https://www.npmjs.com/package/@alicloud/autowonder) 分发，更早的固定版本使用 `autowonder` 包。安装后的命令仍叫 `autowonder`。
+
+### 接入 Codex CLI
+
+在执行机上安装 Codex CLI，并用运行执行器的系统用户完成 `codex login`。在「执行器管理」新建执行器，选择「Codex CLI」，绑定数字员工，复制平台生成的启动命令并在执行机运行。命令固定使用支持 Codex 的 `autowonder@0.2.150` 并关闭 Runtime 自更新。Codex 使用执行机的登录态和本地模型配置。首次验证可指派一张单步骤工单，在调度记录中查看进度和结果。需要新版 Runtime 协议能力的任务仍受平台的能力检查约束。
+
+工作空间的 Chief of Staff 使用自己的执行器。首次打开 Chief 时，「执行客户端」默认选中 Codex。点击「生成并复制命令」，在已登录 Codex 的执行机运行该命令，等面板显示输入框后即可发送消息。
 
 ## 1. 环境要求
 
 | 项 | 要求 |
 |---|---|
 | Node.js 和 npm | 执行 Qoder 系列任务需要 Node.js 20 或更高版本。通过 `npx` 启动时需要 npm。 |
-| Agent CLI | 在执行机上安装并登录与执行器配置匹配的 Qoder CLI 或 Qoder CLI CN。 |
+| Agent CLI | 在执行机上安装并登录与执行器配置匹配的 Codex CLI、Qoder CLI 或 Qoder CLI CN。 |
 | 网络 | 执行机可以访问 npm 仓库及平台的 WebSocket 端点。 |
 
 ## 2. 接入平台执行器
 
-1. 管理员在「执行器管理」打开目标执行器的「启动命令」。新建执行器时，选择与执行机匹配的 Qoder CLI 或 Qoder CLI CN。
+1. 管理员在「执行器管理」打开目标执行器的「启动命令」。新建执行器时，选择与执行机匹配的 Codex CLI、Qoder CLI 或 Qoder CLI CN。
 2. 选择执行机的系统（macOS / Linux 或 Windows），点击「复制启动命令」。平台会填入连接地址、执行器令牌及启动参数，并按执行器固定版本或部署推荐版本选择 npm 包和精确版本。
 3. 在执行机的终端粘贴并执行完整命令。Windows 使用 PowerShell。保持进程运行，并在平台确认执行器已上线。
 
@@ -35,7 +41,7 @@ AutoWonder 客户端运行时（Runtime）运行在执行机上，负责连接�
 
 | 参数 | 说明 |
 |---|---|
-| `--provider <name>` | `qoder` 或 `qodercn`。使用 Qoder CLI CN 时显式指定 `qodercn`。 |
+| `--provider <name>` | `codex`、`qoder` 或 `qodercn`。使用 Qoder CLI CN 时显式指定 `qodercn`。 |
 | `--max-tasks <n>` | 执行器的最大并发任务数。平台可配置 1–10，默认传入 5。直接运行 `connect` 时省略该参数，CLI 默认使用 10。 |
 | `--workspace-root <path>` | 任务的工作区根目录。`connect` 未指定时使用 `~/autowonder_workspaces_<provider>_<executor-id>`。 |
 | `--model` / `--reasoning-effort` | 设置模型和推理强度，按执行器的模型配置填写。 |
@@ -94,7 +100,7 @@ Windows 创建目录符号链接需要相应权限。先使用平台推荐的 Ru
 
 ### Q3. 启动时报 `No agent CLI detected`
 
-确认执行机的终端能找到所选的 Qoder CLI 或 Qoder CLI CN，再运行对应的启动命令。手工启动 Qoder CLI CN 时显式设置 `--provider qodercn`。
+确认执行机的终端能找到执行器所选的 CLI，再运行对应的启动命令。手工启动 Qoder CLI CN 时显式设置 `--provider qodercn`。
 
 ### Q4. 使用 Qoder 系列客户端时报 Node.js 版本错误
 

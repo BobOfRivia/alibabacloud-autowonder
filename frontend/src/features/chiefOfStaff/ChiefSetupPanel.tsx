@@ -1,5 +1,6 @@
 import { Button, Select, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useChiefClientOptions } from './useChiefClientOptions';
 import type { SetupStatus } from './api';
 
 const checklist = ['agentConfigured', 'skillsConfigured', 'executorConfigured', 'launchConfigured'] as const;
@@ -38,6 +39,7 @@ export function ChiefSetupPanel({
   onNavigateExecutors,
 }: ChiefSetupPanelProps) {
   const { t } = useTranslation('chiefOfStaff');
+  const clientOptions = useChiefClientOptions();
   return <section className="aw-chief-setup">
     <h3>{t('setupTitle')}</h3>
     <p>{t('setupDescription')}</p>
@@ -47,7 +49,7 @@ export function ChiefSetupPanel({
     </div>)}
     {!admin ? <p>{t('contactAdmin')}</p> : <>
       {!setup.executorConfigured && <Select aria-label={t('provider')} value={clientKind} onChange={onClientKindChange}
-        options={[{ value: 'QODER_CLI', label: t('qoder') }, { value: 'QODER_CN_CLI', label: t('qoderCn') }]} />}
+        options={clientOptions} />}
       {(!setup.skillsConfigured || !setup.executorConfigured || !setup.launchConfigured)
         && <Button type="primary" loading={busy} onClick={onComplete}>{t('completeSetup')}</Button>}
       {setup.agentId && <Button onClick={onNavigateAgent}>{t('agentConfiguration')}</Button>}

@@ -75,6 +75,19 @@ class ExecutorLaunchCommandServiceTest {
     }
 
     @Test
+    void codexLaunchStaysOnItsCompatibleRuntimeWhenEditingTheCommand() {
+        String command = build("test-token", "CODEX_CLI", "platform", null, null, null,
+                "posix", false, null).getCommand();
+        assertTrue(command.startsWith("AUTOWONDER_AUTO_UPDATE=false npx -y autowonder@0.2.150 connect "));
+        assertTrue(command.contains("--provider codex"));
+        assertFalse(command.contains("--token-aware-enable"));
+        var saved = ExecutorLaunchCommandParser.parse(command + " --name test-codex", command, 1);
+        assertEquals("test-codex", saved.getDaemonName());
+        assertThrows(BizException.class,
+                () -> ExecutorLaunchCommandParser.parse(command.replace("=false", "=true"), command, 1));
+    }
+
+    @Test
     void qoderCnCliUsesTheCnProvider() {
         ExecutorLaunchCommandVO vo = build("awexec_plain", "QODER_CN_CLI", "none", "auto",
                 "high", "1000000", "posix", false, null);

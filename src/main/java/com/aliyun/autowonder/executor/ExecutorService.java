@@ -313,14 +313,15 @@ public class ExecutorService {
         vo.setLaunchCommandSupported(features.contains("EXECUTOR_LAUNCH_COMMAND_V1"));
         vo.setRestart(restart);
         if (updateService != null) {
-            String target = updateService.targetVersion();
+            boolean codex = ExecutorLaunchOptionsService.CLIENT_KIND_CODEX_CLI.equals(e.getClientKind());
+            String target = codex ? ExecutorLaunchOptionsService.CODEX_RUNTIME_VERSION : updateService.targetVersion();
             vo.setTargetVersion(target);
-            vo.setUpgradeSupported(updateService.supportsUpgrade(features));
+            vo.setUpgradeSupported(!codex && updateService.supportsUpgrade(features));
             // One comparison feeds both flags: an empty result means the versions could not be read, which
             // is not 无需升级 — updateOne only rejects when the comparison succeeded and came out >= 0.
             OptionalInt comparison = RuntimeVersion.compare(vo.getVersion(), target);
             vo.setVersionComparable(comparison.isPresent());
-            vo.setUpgradeAvailable(comparison.isPresent() && comparison.getAsInt() < 0);
+            vo.setUpgradeAvailable(!codex && comparison.isPresent() && comparison.getAsInt() < 0);
         }
         return vo;
     }

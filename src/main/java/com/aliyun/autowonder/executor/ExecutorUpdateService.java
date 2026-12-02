@@ -125,6 +125,10 @@ public class ExecutorUpdateService {
         this.executorAutoUpdateEnabled = executorAutoUpdateEnabled;
     }
 
+    private static boolean isCodexExecutor(ExecutorDO executor) {
+        return ExecutorLaunchOptionsService.CLIENT_KIND_CODEX_CLI.equals(executor.getClientKind());
+    }
+
     public String targetVersion() {
         return branding.recommendedRuntimeVersion();
     }
@@ -169,6 +173,10 @@ public class ExecutorUpdateService {
         if (executor == null || !Objects.equals(executor.getTenantId(), tenantId)) {
             throw new BizException(ErrorCode.EXECUTOR_NOT_FOUND);
         }
+        if (isCodexExecutor(executor)) {
+            throw BizException.keyed(ErrorCode.PARAM_INVALID, "executor.codex.runtime_version",
+                    new Object[]{ExecutorLaunchOptionsService.CODEX_RUNTIME_VERSION}, "Codex CLI 执行器使用固定版本");
+        }
         String target = targetVersion();
         String reported = reportedVersion(executor);
         OptionalInt comparison = RuntimeVersion.compare(reported, target);
@@ -197,6 +205,13 @@ public class ExecutorUpdateService {
         List<ExecutorUpdateSkipVO> skipped = new ArrayList<>();
         for (ExecutorDO executor : executors) {
             long executorId = executor.getId();
+            if (isCodexExecutor(executor)) {
+                skipped.add(new ExecutorUpdateSkipVO(executorId, executor.getName(),
+                        SystemMessages.render("executor.codex.runtime_version",
+                                new Object[]{ExecutorLaunchOptionsService.CODEX_RUNTIME_VERSION}, "Codex CLI 执行器使用固定版本"),
+                        "PINNED_RUNTIME"));
+                continue;
+            }
             String reported = reportedVersion(executor);
             OptionalInt comparison = RuntimeVersion.compare(reported, target);
             if (comparison.isPresent() && comparison.getAsInt() >= 0) {
@@ -266,6 +281,7 @@ public class ExecutorUpdateService {
         if (executor == null || !Objects.equals(executor.getTenantId(), session.getTenantId())) {
             return;
         }
+        if (isCodexExecutor(executor)) return;
         var launchConfig = ExecutorLaunchConfigService.parse(executor.getLaunchConfig());
         if (Boolean.TRUE.equals(launchConfig.runtimeVersionPinned) && launchConfig.runtimeVersion != null) return;
         // The frame carries the version this heartbeat just reported; the router mirrored it to presence.
@@ -396,6 +412,7 @@ public class ExecutorUpdateService {
         String target = targetVersion();
         Date cooldownStart = Date.from(Instant.now().minusSeconds(AUTO_RETRY_COOLDOWN_SECONDS));
         for (ExecutorDO executor : executorDao.listForVersionScan()) {
+            if (isCodexExecutor(executor)) continue;
             long executorId = executor.getId();
             if (!registry.isOnline(executorId) || !supportsUpgrade(executorId)) {
                 continue;

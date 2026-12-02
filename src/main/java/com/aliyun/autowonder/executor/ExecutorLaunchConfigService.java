@@ -113,9 +113,15 @@ public class ExecutorLaunchConfigService {
         stored.modelUpgradePolicy = req.getModelUpgradePolicy() == null
                 ? previous.modelUpgradePolicy : validatePolicy(tenantId, req.getModelUpgradePolicy(),
                         clientKind);
-        stored.runtimeVersion = req.getRuntimeVersion() == null ? previous.runtimeVersion : runtimeVersion(req.getRuntimeVersion());
-        stored.runtimeVersionPinned = req.getRuntimeVersion() == null ? previous.runtimeVersionPinned
-                : stored.runtimeVersion == null ? null : true;
+        if (!ExecutorLaunchOptionsService.CLIENT_KIND_CODEX_CLI.equals(clientKind)) {
+            stored.runtimeVersion = req.getRuntimeVersion() == null ? previous.runtimeVersion : runtimeVersion(req.getRuntimeVersion());
+            stored.runtimeVersionPinned = req.getRuntimeVersion() == null ? previous.runtimeVersionPinned
+                    : stored.runtimeVersion == null ? null : true;
+        } else if (req.getRuntimeVersion() != null && !req.getRuntimeVersion().isBlank()
+                && !stored.runtimeVersion.equals(req.getRuntimeVersion())) {
+            throw BizException.keyed(ErrorCode.PARAM_INVALID, "executor.codex.runtime_version",
+                    new Object[]{stored.runtimeVersion}, "Codex CLI 执行器使用 Runtime " + stored.runtimeVersion);
+        }
         stored.workspaceRoot = req.getWorkspaceRoot() == null ? previous.workspaceRoot : launchText(req.getWorkspaceRoot(), 4096);
         stored.daemonName = req.getDaemonName() == null ? previous.daemonName : launchText(req.getDaemonName(), 200);
         stored.debug = req.getDebug() == null ? previous.debug : req.getDebug();
@@ -249,6 +255,11 @@ public class ExecutorLaunchConfigService {
         String provider = ExecutorLaunchOptionsService.resolveProvider(clientKind);
         LaunchConfig config = new LaunchConfig();
         config.memoryMode = options.resolveMemoryMode(memoryMode);
+        if (ExecutorLaunchOptionsService.PROVIDER_CODEX.equals(provider)) {
+            config.runtimeVersion = ExecutorLaunchOptionsService.CODEX_RUNTIME_VERSION;
+            config.runtimeVersionPinned = true;
+            return config;
+        }
         if (!ExecutorLaunchOptionsService.isQoderFamily(provider)) {
             return config;
         }

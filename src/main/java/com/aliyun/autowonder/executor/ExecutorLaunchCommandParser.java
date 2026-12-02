@@ -20,6 +20,12 @@ final class ExecutorLaunchCommandParser {
     private ExecutorLaunchCommandParser() { }
 
     static UpdateExecutorLaunchConfigRequest parse(String command, String baseline, Integer version) {
+        String prefix = ExecutorLaunchCommandService.PINNED_CODEX_ENV;
+        if (baseline.startsWith(prefix)) {
+            if (command == null || !command.startsWith(prefix)) throw invalid();
+            command = command.substring(prefix.length());
+            baseline = baseline.substring(prefix.length());
+        }
         List<String> argv = words(command);
         Map<String, String> flags = flags(argv);
         List<String> baselineArgv = words(baseline);

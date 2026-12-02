@@ -130,7 +130,7 @@ class ExecutorLaunchOptionsServiceTest {
 
     @Test
     void launchOptionsRejectsClientKindsTheCreateFormHides() {
-        for (String clientKind : new String[]{"CLAUDE_CODE", "CODEX_CLI", "CURSOR_CLI", "QODER_WEB", null, " "}) {
+        for (String clientKind : new String[]{"CLAUDE_CODE", "CURSOR_CLI", "QODER_WEB", null, " "}) {
             BizException ex = assertThrows(BizException.class, () -> service.launchOptions(WORKSPACE, clientKind),
                     String.valueOf(clientKind));
             assertEquals("27003", ex.getCode(), String.valueOf(clientKind));
@@ -154,9 +154,9 @@ class ExecutorLaunchOptionsServiceTest {
     }
 
     @Test
-    void creatableClientKindsExposeOnlyTheQoderCliFamily() {
-        assertEquals(List.of("QODER_CLI", "QODER_CN_CLI"), ExecutorLaunchOptionsService.creatableClientKindValues());
-        assertEquals(List.of("Qoder CLI", "Qoder CLI CN"),
+    void creatableClientKindsIncludeCodex() {
+        assertEquals(List.of("QODER_CLI", "QODER_CN_CLI", "CODEX_CLI"), ExecutorLaunchOptionsService.creatableClientKindValues());
+        assertEquals(List.of("Qoder CLI", "Qoder CLI CN", "Codex CLI"),
                 ExecutorLaunchOptionsService.creatableClientKinds().stream()
                         .map(SelectOptionVO::getLabel).toList());
         assertEquals("国际版 Qoder CLI 执行器",

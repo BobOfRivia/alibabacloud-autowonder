@@ -37,6 +37,7 @@ public class ExecutorLaunchCommandService {
     /** Stand-in for the connection token in previews handed to MCP callers; obviously not a secret. */
     public static final String REDACTED_TOKEN_PLACEHOLDER = "<executor-token>";
 
+    static final String PINNED_CODEX_ENV = "AUTOWONDER_AUTO_UPDATE=false ";
     private static final String WS_PATH = "/ws/executor";
     private static final Pattern SAFE_SHELL_ARG = Pattern.compile("^[A-Za-z0-9_@%+=:,./-]+$");
     private static final String POWERSHELL_UTF8_PREAMBLE =
@@ -164,6 +165,9 @@ public class ExecutorLaunchCommandService {
         String provider = ExecutorLaunchOptionsService.resolveProvider(clientKind);
         boolean qoderFamily = ExecutorLaunchOptionsService.isQoderFamily(provider);
 
+        boolean codex = ExecutorLaunchOptionsService.PROVIDER_CODEX.equals(provider);
+        if (codex) runtimeVersion = ExecutorLaunchOptionsService.CODEX_RUNTIME_VERSION;
+
         List<String> argv = new ArrayList<>(List.of(
                 "npx", "-y", RuntimeNpmPackage.spec(runtimeVersion), "connect",
                 "--ws-url", wsUrl,
@@ -184,19 +188,10 @@ public class ExecutorLaunchCommandService {
         if (config.daemonName != null) argv.addAll(List.of("--name", config.daemonName));
         if (debug || Boolean.TRUE.equals(config.debug)) argv.add("--debug");
 
-        String command;
-        if (debug) {
-            // --debug turns on the runtime's own diagnostic log and keeps streaming the console; the
-            // command must not tee stdout/stderr into a second, unmanaged file.
-            command = SHELL_POWERSHELL.equals(resolvedShell)
-                    ? encodedPowerShell(joinPowerShell(argv))
-                    : joinPosix(argv);
-        } else if (OS_WINDOWS.equals(resolvedOs)) {
-            // Session-level UTF-8 console so Chinese progress output is not mangled on CP936 systems.
-            command = encodedPowerShell(joinPowerShell(argv));
-        } else {
-            command = joinPosix(argv);
-        }
+        boolean powerShell = debug ? SHELL_POWERSHELL.equals(resolvedShell) : OS_WINDOWS.equals(resolvedOs);
+        String command = powerShell
+                ? encodedPowerShell((codex ? "$env:AUTOWONDER_AUTO_UPDATE='false'; " : "") + joinPowerShell(argv))
+                : (codex ? PINNED_CODEX_ENV : "") + joinPosix(argv);
 
         ExecutorLaunchCommandVO vo = new ExecutorLaunchCommandVO();
         vo.setExecutorId(executorId);
